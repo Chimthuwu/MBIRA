@@ -55,10 +55,11 @@ static std::string jsStringLiteral(const std::string& s) {
 }
 
 struct MbiraEvent {
-  enum Kind { NoteOn, NoteOff, Param, AllDamp, LoadInstrument } kind;
+  enum Kind { NoteOn, NoteOff, Param, AllDamp, LoadInstrument, DspParam } kind;
   int note = 0, vel = 0, mode = 0;
   float value = 0;
   std::string text;  // instrument JSON for LoadInstrument
+  std::string name;  // JS param path (__mbira.setParam) for DspParam
 };
 
 struct Engine {
@@ -163,6 +164,8 @@ struct EventBridge {
                                        fprintf(stderr, "[mbira-vst3] ERROR: %s\n", eng->lastError.c_str()); break;
           case MbiraEvent::LoadInstrument: if (!eng->loadInstrumentText(ev.text))
                                        fprintf(stderr, "[mbira-vst3] ERROR loading instrument: %s\n", eng->lastError.c_str()); break;
+          case MbiraEvent::DspParam: if (!eng->call("__mbira.setParam(" + jsStringLiteral(ev.name) + "," + std::to_string((double) ev.value) + ")"))
+                                       fprintf(stderr, "[mbira-vst3] ERROR: %s\n", eng->lastError.c_str()); break;
         }
       } catch (const std::exception& ex) {
         fprintf(stderr, "[mbira-vst3] bridge event error: %s\n", ex.what());

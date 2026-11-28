@@ -106,6 +106,7 @@ if(EXISTS ${VST3SDK_DIR}/public.sdk/source/vst/vstaudioeffect.h)
   # Offline smoke-test host: loads the .vst3 DLL, sends a note-on, asserts sound
   add_executable(mbira_vst3_smoke src/vst3/SmokeHost.cpp)
   target_link_libraries(mbira_vst3_smoke PRIVATE pluginterfaces sdk_hosting)
+  target_include_directories(mbira_vst3_smoke PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/vst3)
   target_compile_options(mbira_vst3_smoke PRIVATE -O2)
   add_dependencies(mbira_vst3_smoke mbira_vst3)
 endif()
