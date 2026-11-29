@@ -124,7 +124,7 @@ mountPresets({
   importInput: $('#preset-file'),
   controls,
   getInstrumentId: () => currentInstrumentId,
-  onRecallInstrument: (id) => send({ v: 1, type: 'instrument.select', payload: { id } }),
+  onRecallInstrument: (id) => send('instrument.select', { id }),
   onStatus: (text) => { const s = $('#st-preset'); if (s) s.textContent = `Preset: ${text}`; },
 });
 
@@ -143,7 +143,7 @@ const instrumentSelect = $('#instrument');
 if (instrumentSelect) {
   for (const inst of INSTRUMENTS) instrumentSelect.add(new Option(inst.label, inst.id));
   instrumentSelect.addEventListener('change', () => {
-    send({ v: 1, type: 'instrument.select', payload: { id: instrumentSelect.value } });
+    send('instrument.select', { id: instrumentSelect.value });
   });
 }
 on('instrument', (p) => {

@@ -528,3 +528,19 @@ Two things reported from actually using the app.
   Why: `npm test` fails with ERR_MODULE_NOT_FOUND ('@elemaudio/core') until `npm install` runs; the quality gate recorded this as 1 failing test at run start.
   Done when: docs/how-to-run.md (and ui/README.md if it mentions tests) says to run `npm install` before `npm test`.
   Hints: also mention `npm run build:dsp` being part of `npm test` already.
+- [x] **Instrument selector and preset-recall envelope** [P1] [code audit/bugs] [size:S] — FIXED 2026-11-30: main.js passed a whole `{v,type,payload}` object as `send()`'s `type` argument, so the dropdown change and preset instrument recall threw at the bridge and posted nothing (confirmed in CDP: 0 messages). Both call sites now use `send('instrument.select', {id})`; `tests/ui/preset-management.mjs` asserts the envelope on recall and CDP confirms the dropdown posts it.
+  Why: silent break of a shipped feature; the bridge allowlist already had the type.
+  Done when: dropdown change and cross-instrument preset recall both post `{v:1,type:'instrument.select',payload:{id}}`.
+  Hints: bridge.send takes (type, payload); verify with `window.__MBIRA_AUDIT__`.
+- [ ] **Preset snapshot count/docs drift** [P3] [docs] [size:S]
+  Why: `ui/README.md` said 32 values and `presets.js` header omits `pluckPos`/`voices.max`; a real saved preset has 33 numeric params at HEAD.
+  Done when: all current (non-historical) docs describe the measured 33 paths, and the `RECALLABLE` list/comment in `tests/dsp/recall-atomic.mjs` agrees with them.
+  Hints: count `Object.keys(JSON.parse(localStorage['mbira.presets.v1']).presets[0].params)` in the browser; do not rewrite dated handoff/todo history.
+- [ ] **Wire or document `tests/dsp/bench-events.mjs`** [P3] [tests/docs] [size:S]
+  Why: it is an unwired benchmark scratch file, like the eight `tests/native/` spikes that were documented instead of wired (see `tests/native/README.md`).
+  Done when: the file is either invoked from a documented command or carries a README note explaining why it is kept unwired.
+  Hints: prefer a docs note if its timing assertions would make `npm test` flaky on shared hosts.
+- [ ] **Correct the live-mode threading comment in `src/native/main.cpp`** [P3] [docs] [size:S]
+  Why: the header still says a service thread runs the JS renderer; since commit 501af74 the audio thread drains queued events and evaluates JS before `runtime.process()`.
+  Done when: the header comment matches the current thread model (and `webview_ui.h`'s MIDI callback comments).
+  Hints: search for `service thread` near the top of main.cpp; comment-only change.

@@ -47,7 +47,7 @@ ui/
   free-running LFO strip on the continuously-morphable targets. Drag up/down,
   double-click to reset, arrow keys for fine adjust. These are real
   `mod.<target>.<source>` params — there is no mod-matrix UI (locked identity).
-- **Presets**: a named snapshot of every wired control (32 values), stored in
+- **Presets**: a named snapshot of every wired control (33 values at HEAD), stored in
   `localStorage['mbira.presets.v1']` inside the WebView2 user-data folder, so
   they and the last-used preset survive restarts. "Acoustic Default" is the
   shipped snapshot. Recall is block-atomic in the DSP (`__mbira.recall`).

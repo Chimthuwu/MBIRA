@@ -4,6 +4,7 @@
 // Wired into `npm test`.
 
 import assert from 'node:assert/strict';
+import { send } from '../../ui/js/bridge.js';
 import { mountPresets, PRESET_STORAGE_KEY } from '../../ui/js/presets.js';
 
 const db = new Map();
@@ -11,7 +12,8 @@ globalThis.localStorage = {
   getItem: (k) => (db.has(k) ? db.get(k) : null),
   setItem: (k, v) => db.set(k, String(v)),
 };
-globalThis.window = { __MBIRA_MOCK__: { receive() {} } };
+const outbound = [];
+globalThis.window = { __MBIRA_MOCK__: { receive: (m) => outbound.push(m) } };
 globalThis.Option = class {
   constructor(text, value) { this.text = text; this.value = value; }
 };
@@ -36,8 +38,9 @@ const controls = new Map([['master', { get: () => state.master, set: (v) => { st
 const ui = {
   select: el(), nameInput: el(), saveButton: el(), renameButton: el(), deleteButton: el(),
   exportButton: el(), importButton: el(), importInput: el(),
-  controls, statuses: [], getInstrumentId: () => 'mbira-dzavadzimu',
+  controls, statuses: [], instrumentId: 'mbira-dzavadzimu', getInstrumentId: () => ui.instrumentId,
   onStatus: (s) => ui.statuses.push(s),
+  onRecallInstrument: (id) => send('instrument.select', { id }),
 };
 const mount = () => mountPresets(ui);
 const stored = () => JSON.parse(db.get(PRESET_STORAGE_KEY));
@@ -59,6 +62,18 @@ state.master = 0.5;
 api = mount();
 assert.equal(ui.select.value, 'Toasty', 'last preset restored after reload');
 assert.equal(state.master, 0.7, 'renamed preset still recalls its params');
+
+// recall of a saved patch with a different instrument posts a real envelope
+// through the allowlisted bridge (regression: main.js used to pass an object
+// as the `type` argument, which threw before anything reached the host).
+ui.instrumentId = 'nyunga-nyunga';
+const before = outbound.length;
+api.recall('Toasty');
+const inst = outbound.slice(before).find((m) => m.type === 'instrument.select');
+assert.ok(inst, 'preset recall must send instrument.select');
+assert.equal(inst.payload.id, 'mbira-dzavadzimu');
+assert.equal(inst.v, 1);
+ui.instrumentId = 'mbira-dzavadzimu';
 
 // a rename to an existing name is rejected (no silent overwrite)
 state.master = 0.3;
