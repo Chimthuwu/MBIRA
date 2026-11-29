@@ -78,13 +78,25 @@ function renderCpu(name, events, duration) {
 }
 
 // ---- run --------------------------------------------------------------------
+// The offline metric is wall-time based, so a busy host (other nitesesh
+// workers, browser/daemon load) can spike a single 5 s render well above the
+// engine's real cost — a 64-voice run was seen at 87% and then 38% minutes
+// apart on the same binary. Take the MEDIAN of three renders; the 80% hard
+// limit is unchanged.
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const results = [];
 for (const count of [32, 64]) {
-  const r = renderCpu(`v${count}`, held(count, 36, 0.5, 1.0, 4.0), 5);
-  if (r) {
-    results.push({ count, ...r });
-    console.log(`v${count}  (${count} held notes): audio_loop_cpu_percent=${r.cpu.toFixed(2)} @ ${r.rate} Hz / block ${r.block}`);
-    if (!(r.cpu < 80)) fail(`v${count} CPU ${r.cpu.toFixed(2)}% is not real-time viable (>= 80%)`);
+  const samples = [];
+  for (let i = 0; i < 3; ++i) {
+    const r = renderCpu(`v${count}-r${i + 1}`, held(count, 36, 0.5, 1.0, 4.0), 5);
+    if (r) samples.push(r);
+  }
+  if (samples.length) {
+    const cpu = median(samples.map((s) => s.cpu));
+    const r = { count, cpu, rate: samples[0].rate, block: samples[0].block };
+    results.push(r);
+    console.log(`v${count}  (${count} held notes): audio_loop_cpu_percent=${cpu.toFixed(2)} median of [${samples.map((s) => s.cpu.toFixed(2)).join(', ')}] @ ${r.rate} Hz / block ${r.block}`);
+    if (!(cpu < 80)) fail(`v${count} CPU ${cpu.toFixed(2)}% median is not real-time viable (>= 80%)`);
   }
 }
 
