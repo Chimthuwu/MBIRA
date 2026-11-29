@@ -10,7 +10,14 @@ export function mountFaders(root){
     const input = f.querySelector('.range');
     const out = f.querySelector('.fader__val');
     const param = f.dataset.param;
-    const paint = () => { if (out) out.value = (+input.value).toFixed(2); };
+    const paint = () => {
+      const value = +input.value;
+      if (out) out.value = param === 'voices.max' ? String(Math.round(value)) : value.toFixed(2);
+      if (param === 'voices.max') {
+        const cap = document.querySelector('#st-voices-cap');
+        if (cap) cap.textContent = String(Math.round(value));
+      }
+    };
     // Throttle host sends (~40 ms coalesced, immediate paint): dragging a
     // fader previously fired a param.set per input event (100+ host rebuilds
     // per drag), which read as delay. Final value is flushed on 'change'.

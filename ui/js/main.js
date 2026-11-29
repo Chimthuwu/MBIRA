@@ -111,6 +111,7 @@ if (lfoRate){
 
 /* Presets: named snapshots of every knob, the LFO rate and every mod-strip
    depth, kept in localStorage (WebView2 user data, so they survive restarts). */
+let currentInstrumentId = 'mbira-dzavadzimu';
 mountPresets({
   select: $('#preset'),
   nameInput: $('#preset-name'),
@@ -135,7 +136,6 @@ on('note.state', ({ note, on: isOn, velocity }) => kb.setHostNote(note, isOn, ve
 
 /* loaded instrument schematic → rebuild the tine field from real geometry */
 const instChip = $('#provisional') || document.querySelector('.provisional');
-let currentInstrumentId = 'mbira-dzavadzimu';
 const instrumentSelect = $('#instrument');
 if (instrumentSelect) {
   for (const inst of INSTRUMENTS) instrumentSelect.add(new Option(inst.label, inst.id));
@@ -146,15 +146,13 @@ if (instrumentSelect) {
 on('instrument', (p) => {
   if (!p || !p.id) return;
   currentInstrumentId = p.id;
-  if (p.voicesCap) $('#st-voices-cap').textContent = String(p.voicesCap);
+  if (p.voicesCap && !controls.has('voices.max')) $('#st-voices-cap').textContent = String(p.voicesCap);
   if (kb.setInstrument(p.id) && instChip) instChip.textContent = p.name || p.id;
   if (instrumentSelect) instrumentSelect.value = p.id;
 });
 on('param.state', ({ path, value }) => {
-  const el = document.querySelector(`[data-param="${path}"]`);
-  if (!el) return;
-  const range = el.querySelector('.range');
-  if (range){ range.value = value; range.dispatchEvent(new Event('input')); }
+  const control = controls.get(path);
+  if (control) control.set(value, true);
 });
 
 /* top bar */

@@ -232,7 +232,12 @@
   <!-- ── status bar (persistent) ──────────────────────────── -->
   <footer class="statusbar">
     <span class="status" id="st-midi"><i class="dot dot--warn"></i>MIDI: unverified</span>
-    <span class="status">Voices <strong id="st-voices">0</strong> / <span id="st-voices-cap">64</span></span>
+    <label class="status fader voices-limit" data-param="voices.max" title="Maximum simultaneous voices">
+      <span>Voices</span>
+      <strong id="st-voices">0</strong>
+      <input class="range voices-limit__range" type="range" id="voices-max" min="8" max="64" step="1" value="64" aria-label="Maximum voices">
+      <span>/</span><span id="st-voices-cap">64</span>
+    </label>
     <span class="status">CPU <strong id="st-cpu">—</strong></span>
     <span class="status" id="st-preset" role="status" aria-live="polite">Preset: Acoustic Default</span>
     <span class="status status--right">Keys: <kbd>Q</kbd>–<kbd>P</kbd> / <kbd>A</kbd>–<kbd>L</kbd> / <kbd>Z</kbd>–<kbd>B</kbd> · <kbd>Esc</kbd> damp</span>

@@ -509,6 +509,8 @@ Two things reported from actually using the app.
 
 - 2026-11-27 — L121 modulator-matrix design vs identity lock (L126: NO matrix/Mod page, ever): followed the identity lock; designed the augmented sample-layer engine only (docs/design-augmented-engine.md). Checkpoint ff2b2992932401c32322c43567922dedc8db6c81.
 - 2026-11-27 — Voice-pool display in status bar: show the real pool cap 64 (honest UI, matches identity-lock principle; cap is build-time fixed). Checkpoint 8af955a1f0bec6a8d4b8daf55270db242d6c65be.
+- 2026-11-29 — VST3 `voices.max` automation conflicts with spec §5.3/A5: chose to honor the newer open task and existing implementation, keeping it automatable; review spec drift. Checkpoint 80ab78a2839492524bbb2d059f93bdaa89b17a65.
+- 2026-11-29 — `voices.max` UI placement: chose a compact range control in the status bar beside the voices count/cap to keep the crowded compact top bar unchanged. Checkpoint 9ff8d5d71ac8da03036af839e9595a2e7c9b0ef2.
 ## Inbox (agent-proposed)
 
 - [x] **voices.max UI control on the Play page** [P3] [ui] [size:S] — PROMOTED 2026-11-27 to OPEN TASKS (top of file); do not double-execute.

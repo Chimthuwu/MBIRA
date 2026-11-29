@@ -370,6 +370,11 @@ kbd{font:var(--fs-11) var(--font-num);background:var(--panel-hi);
   background:var(--bg-1);border-top:1px solid var(--line);font-size:var(--fs-11);
   color:var(--text-3);font-family:var(--font-num)}
 .status{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.statusbar #st-preset{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.voices-limit{flex-direction:row;gap:5px}
+.voices-limit__range{width:58px;height:16px;margin:0;padding:0}
+.voices-limit__range::-webkit-slider-runnable-track{height:4px}
+.voices-limit__range::-webkit-slider-thumb{width:10px;height:12px;margin-top:-4px}
 .status strong{color:var(--text)}
 .status--right{margin-left:auto;font-family:var(--font-ui)}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
