@@ -35,7 +35,7 @@
 - [x] **Set MIDI-empty status semantics (recommended: warning, keyboard remains playable)** [P3] [size:S] - define the no-input-device label/state and document that mouse/QWERTY input still works; add or update a focused UI status test. DONE 2026-11-30: `ui/js/status.js` maps host `midi:'unverified'` to warn state + `MIDI: no device` label and a tooltip explaining mouse/QWERTY playback; `ok` -> `MIDI: ready`. Initial HTML state matches. `tests/ui/midi-status.mjs` (wired into npm test) checks both labels and that keyboard+pointer still emit note.on/note.off with no device. CDP at 741x528: status frames update the label/state, `a` sends note.on/off, status bar fits. Docs: `docs/how-to-run.md` live section.
   Done when: no MIDI port yields a warning status while the built-in keyboard/mouse still sends notes; a test reproduces both without physical MIDI hardware and the user-facing docs say so.
   Source: todo.md historical "Open questions still blocking UI" entry and `ui/index.html` / `ui/js/main.js` MIDI status.
-- [ ] **Compact-layout spectrum + spectrogram re-check** [P3] [size:S] - 2026-11-10 shell pass verified the scope at small canvas size; spectrum/spectrogram were only probed "0 bright px". Re-run the CDP probe at the real 741x528 compact size: strike a note, assert real drawn content in both tabs.
+- [x] **Compact-layout spectrum + spectrogram re-check** [P3] [size:S] - 2026-11-10 shell pass verified the scope at small canvas size; spectrum/spectrogram were only probed "0 bright px". Re-run the CDP probe at the real 741x528 compact size: strike a note, assert real drawn content in both tabs. DONE 2026-11-30: CDP at 741x528/dpr1, canvas 327x95; canvas pixel-diff after mock note-on telemetry: spectrum 5 140 changed px (8 strikes), spectrogram 8 718 changed px (30 strikes). Page fits, status bar no overflow. Evidence `docs/visualizer-compact-check.md`.
   Done when: both tabs show trace/pixel evidence at the compact size, or a defect is filed with measurements.
   Source: todo 2026-11-10 "Play page fits" note; promoted from [!] (CDP-verifiable, not an ear test).
 - [x] **Refresh ui/README.md to current reality** [P3] [size:S] - DONE 2026-11-29 (round 3): rewritten from "mockup scaffold" to the shipped Play page — full file tree (presets.js, instruments.js, visualizer.js, controls.js), features (keyboard, top bar, macros, modal knobs, mod strips, presets, real visualizer, compact layout), WebView2 notes, npm-install-first test note. Was: Still says "drop-in mockup scaffold"; file tree misses presets.js, instruments.js, visualizer.js.
@@ -473,10 +473,7 @@ Two things reported from actually using the app.
       1200x700, 1400x781 all fit; at the real 741x528 the boxes are topbar 60 /
       hero 118 / view 328 / status 22 with the modal panel at 372x242 and the
       scope canvas at 325x102. Only <=620 px wide (single column) still scrolls.
-- [!] Not seen by eye on the compact layout (CSS work verified by measuring [HUMAN-GATED: needs a person with ears/DAW - agent cannot listen]
-      boxes, no screenshot). Spectrum + spectrogram were re-checked at the small
-      canvas size only by a quick probe that read 0 bright px — the scope was
-      verified (1119 px of trace); re-check those two modes when convenient.
+- [x] Spectrum + spectrogram re-checked 2026-11-30 at the real 741x528 size (CDP pixel-diff: 5 140 / 8 718 changed px after strikes, details in `docs/visualizer-compact-check.md`).
 
 ### Brightness: from "doesn't do shit" to an 18 dB tilt
 
