@@ -1,86 +1,95 @@
-# MBIRA UI — drop-in mockup scaffold
+# MBIRA UI — the WebView2 Play page
 
-Vanilla HTML/CSS/JS scaffold implementing the §4 control map, §5 deliverable
-list, and §3 constraints (WebView2 child window, allowlisted envelope, no
-framework, CSS-transform animation only). Runs as a plain page in a browser
-today and drops into WebView2 unchanged.
+Vanilla HTML/CSS/JS (no build step, no CDN, no framework). Served inside the
+native host's WebView2 control via a virtual-host mapping from this folder
+(`mbira.local` -> `ui/`), so ES modules and the CSP load without a server. It
+also opens as a plain page in a browser with the built-in mock host.
 
-No build step. No CDN. Open `index.html` directly (`file://` works in a
-browser; in WebView2 map a virtual host to this folder).
+This is the shipped Play page, not a scaffold: every visible control is wired
+to the DSP through the allowlisted `{v,type,id,payload}` bridge. The FX rack,
+mode/blend dials and sample-layer controls were removed or disabled (P2a)
+because no DSP sits behind them; the blend dial stays disabled pending the
+collaborator recordings (see `docs/design-augmented-engine.md`).
 
 ## File tree
 
 ```
 ui/
-├─ index.html
+├─ index.html              # shell, top bar, Play page, CSP, bridge bootstrap
+├─ _test.html              # standalone layout probe page
 ├─ css/
-│  ├─ tokens.css        # design tokens → CSS custom properties
-│  └─ app.css           # layout + component states
+│  ├─ tokens.css           # design tokens -> CSS custom properties (swap point)
+│  └─ app.css              # layout + component states (incl. compact reflow)
 ├─ js/
-│  ├─ bridge.js         # {v,type,id,payload} envelope + allowlist + host transport
-│  ├─ layout.js         # tine keyboard geometry + note assignment (placeholder tuning)
-│  ├─ keyboard.js       # pointer/touch/QWERTY input, per-tine visual state
-│  ├─ controls.js       # fader / knob / insert-chip / meter / scope
-│  └─ main.js           # wiring, mock host for offline design review
+│  ├─ bridge.js            # {v,type,id,payload} envelope + allowlist + host transport
+│  ├─ layout.js            # tine geometry from the loaded instrument JSON
+│  ├─ keyboard.js          # pointer/touch/QWERTY input, per-tine visual state
+│  ├─ controls.js          # faders, knobs, mod strips, meters, {get,set} registry
+│  ├─ presets.js           # named snapshots in localStorage mbira.presets.v1
+│  ├─ instruments.js       # selector id -> instrument JSON source of truth
+│  ├─ visualizer.js        # Scope / Spectrum / Spectrogram from real host audio
+│  └─ main.js              # wiring, telemetry, mock host for offline review
 └─ README.md
 ```
+
+## What the Play page has
+
+- **Schematic keyboard** built from the selected instrument's JSON coordinates
+  (24-key dzaVadzimu / 15-key nyunga-nyunga) — not a placeholder grid. Note
+  labels are still PROVISIONAL (real tunings, amendment 4.9, are open).
+- **Top bar**: instrument selector, master fader (post-limiter), preset name +
+  Save, Export/Import `.mbirapreset`, Panic, a `voices.max` range control
+  (8..64) and a status line showing voices/cap and MIDI status.
+- **Three macros** (Resonance / Buzz / Brightness) and **six modal knobs**
+  (Geometry / Material / Decay / Strike Pos / Strike Noise / Noise Tone), all
+  0..1, with live value readouts.
+- **Mod strips** beside each physical knob: Velocity / Key / Random, plus a
+  free-running LFO strip on the continuously-morphable targets. Drag up/down,
+  double-click to reset, arrow keys for fine adjust. These are real
+  `mod.<target>.<source>` params — there is no mod-matrix UI (locked identity).
+- **Presets**: a named snapshot of every wired control (32 values), stored in
+  `localStorage['mbira.presets.v1']` inside the WebView2 user-data folder, so
+  they and the last-used preset survive restarts. "Acoustic Default" is the
+  shipped snapshot. Recall is block-atomic in the DSP (`__mbira.recall`).
+- **Visualizer**: Scope / Spectrum / Spectrogram tabs drawing real audio from a
+  4096-sample lock-free ring in the host, copied into 30 Hz telemetry frames;
+  the UI computes its own 1024-point Hann FFT (46.9 Hz bins at 48 kHz).
+- **Compact layout**: the whole page fits the default 741x528 native window
+  (and a range of sizes down to ~700x500) without scrolling; controls stay
+  visible, only chrome shrinks.
 
 ## WebView2 integration notes
 
 - Host object is `window.chrome.webview` — `postMessage(obj)` out,
-  `addEventListener('message', …)` in. The object is JSON-serialized; keep
-  payloads flat and primitive.
-- Serve `ui/` from a virtual host mapping
-  (`SetVirtualHostNameToFolderMapping`), not `file://`. This gives a real
-  origin, enables module scripts without CORS friction, and lets the CSP in
-  `index.html` do its job.
-- `ui.ready` handshake is mandatory. Do not push telemetry before it arrives;
-  do not let the UI send anything before the DSP runtime is constructed.
-  `bridge.js` already emits it on load.
-- Throttle host→UI telemetry to ≤30 Hz and coalesce: one telemetry message
-  carrying `{peakL, peakR, rms}` beats three. Drop frames rather than queue
-  them — stale meters are worse than chunky ones.
-- DPI: everything is px in a 16px-rem-free scale. Test at 100/125/150/200%
-  Windows scaling and at 600×400 (minimum viable DAW window) through
-  1920×1080.
-- Resize: `.app` is a 4-row grid with `minmax(0,1fr)` on the stage; the
-  panels drop to one column below 900px. Nothing is absolutely sized except
-  tine geometry, which is percentage-based off the board.
-- Focus: Tab reaches every control. Tines are `<button>`s with
-  `aria-pressed`; knobs are `role="slider"` with
-  `aria-valuenow`/`aria-valuetext` and arrow/Home/End keys.
-- Escape hatch for the mock: `window.__MBIRA_MOCK__` is the offline dev host.
-  It should be dead code in production — gate it behind a build-time flag or
-  just delete the block when wiring the real bridge.
+  `addEventListener('message', ...)` in. Keep payloads flat and primitive.
+- Serve from a virtual-host mapping (`SetVirtualHostNameToFolderMapping`), not
+  `file://`: real origin, module scripts without CORS friction, CSP works.
+- `ui.ready` handshake is mandatory. Telemetry is pushed at <= 30 Hz and
+  coalesced into one frame; stale frames are dropped, not queued.
+- DPI: px-based layout; test at 100/125/150/200% scaling. Resize uses a grid
+  with `minmax(0,1fr)` and a `ResizeObserver` on the canvases.
+- Focus: Tab reaches every control; tines are `<button>`s with `aria-pressed`,
+  knobs/strips are `role="slider"` with `aria-valuenow`/`aria-valuetext` and
+  arrow/Home/End keys.
+- Offline mock: `window.__MBIRA_MOCK__` is the dev host for browser review.
+  It is inert when the real bridge is present.
 
-## What this scaffold deliberately does not decide
+## Testing
 
-- **Final tunings.** `layout.js` note assignment is a placeholder C-major
-  spread. Real mbira dzaVadzimu tunings (amendment 4.9) will change the scale
-  array and probably the row assignment. The layout function is isolated for
-  exactly this reason.
-- **The look.** Tokens are a defensible dark-instrument starting point (wood +
-  steel + amber), not a verdict. Design agents should treat `tokens.css` as
-  the swap point — every color and duration in `app.css` reads from it.
-- **Effects UI depth.** The rack is chips only; per-effect panels are M2/M3.
-- **Preset browser / storage backend.** Presets work (`js/presets.js`): a named
-  snapshot of every wired control, saved in `localStorage` under
-  `mbira.presets.v1` (WebView2 user data, so it survives restarts) and recalled
-  as a batch of `param.set`. What is still open is the §5.4 backend: preset
-  files on disk, a versioned plugin-state round-trip, and block-atomic recall.
-- **Per-note tuning grid.** §4 calls for it; not mocked — it depends on the
-  tuning question above.
+The UI ships from disk at runtime (no build step), so syntax errors are caught
+by the JS-syntax gate that runs **first** in `npm test` (`tests/js-syntax.mjs`,
+`node --check` over every `ui/js/*.js`). From the repo root:
 
-## Open questions still blocking this UI
+```bash
+npm install     # required before npm test on a fresh clone
+npm test
+```
 
-- Real tunings (4.9) — until these land, the keyboard's note labels are wrong
-  and any pitch-layout decision is provisional.
-- ~~Voice pool display~~ — RESOLVED 2026-11-27: status bar shows the real pool
-  cap (64) delivered in the instrument envelope (`voicesCap`); decision recorded
-  in todo.md 'Decisions made' (checkpoint 8af955a).
-- MIDI status semantics — what does "ok" mean when zero devices are present
-  vs. a device present but no notes received? The dot currently only has
-  ok/warn.
-- WebView2 viability spike — everything above assumes it works. If the spike
-  fails, the token/component spec survives; the transport in `bridge.js` does
-  not.
+## Open questions
+
+- **Real tunings (4.9).** Until these land, note labels and the tine scale are
+  provisional; `layout.js` is isolated so it can be updated from the JSON.
+- **MIDI status semantics** — what "ok" means with zero devices vs a device
+  present but no notes received. The status dot currently only has ok/warn.
+- Voice-pool display is RESOLVED: the status bar shows the real pool cap (64)
+  from the instrument envelope; decision in `todo.md` (checkpoint 8af955a).
