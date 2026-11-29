@@ -11,7 +11,7 @@
 - [x] **Refresh docs/vst3-host-test-checklist.md for the current plugin** [P2] [size:S] - DONE 2026-11-29 (round 3): rewritten for the shipped v1 plugin — correct `build-vst3/vst3/MBIRA.vst3` path, all six automatable params (instrument/resonance/buzz/brightness/master/voices.max) in a table, default + switching, DAW state round-trip, block-atomic recall, 64-voice stress. Was: Checklist describes the M1 spike (no params/state, 0/17 executed).
   Done when: every step matches a feature that exists at HEAD, all referenced paths resolve.
   Source: audit §3 row 7.8 + todo M1 re-do note.
-- [ ] **Correct stale preset/state claims in docs/how-to-run.md** [P2] [size:S] - replace the obsolete claim that preset files, plugin state round-trip, and block-atomic recall are still pending with the shipped localStorage/file formats and VST3/state behavior.
+- [x] **Correct stale preset/state claims in docs/how-to-run.md** [P2] [size:S] - DONE 2026-11-30: documents WebView2 localStorage, portable v1 single/bank files, validation/merge behavior, single-message block-atomic recall, MBST v1 VST3 state/controller restoration, and focused test coverage.
   Done when: each statement in the Presets section matches `ui/js/presets.js`, the VST3 state implementation, and the recall path; links/tests referenced still resolve.
   Source: docs/how-to-run.md §Presets (claims backend/state/atomic recall are not shipped); todo.md top checklist L7/L13.
 - [ ] **Make root README quickstart commands valid in Git Bash** [P2] [size:S] - replace `mbira-poc(.exe)` placeholders in README.md with a valid Windows/Git Bash executable path and clarify the built filename.

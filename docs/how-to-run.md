@@ -1,4 +1,4 @@
-# MBIRA — How to run and play the Milestone 1 proof of concept
+# MBIRA — How to run and play
 
 ## Prerequisites (one-time)
 
@@ -160,27 +160,16 @@ and no routing matrix, per the locked identity.
 
 ## Presets
 
-The top bar's preset menu saves and recalls a **named snapshot of every wired
-control**, not just the macros: 3 macros, 6 modal knobs, master, `lfo.rate` and
-all 21 modulation-strip depths (18 per-note + 3 LFO) = 32 values. Type a name and
-hit Save (or Enter); choose a preset to recall it. "Acoustic Default" is the
-shipped sound, captured from the controls before anything is touched.
+The preset menu saves a **named snapshot of every registered wired control**. That currently includes the macros, modal knobs, master, voice cap, LFO rate, and modulation-strip depths. Presets also remember the selected instrument and recall it before restoring the parameter values. "Acoustic Default" is the shipped control snapshot captured when the UI mounts.
 
-- Snapshot shape: `{ v: 1, params: { "modal.geometry": 0.8, "mod.decay.lfo": 0.5, ... } }`
-  — the same paths the UI already posts with `param.set`, so a recall is a real
-  parameter change, not a UI-only label.
-- Storage: `localStorage['mbira.presets.v1']` inside the WebView2 user-data
-  folder, so presets and the last-used preset survive an app restart (the UI
-  restores it and re-sends every value, so the sound matches the controls).
-- Not the §5.4 backend yet: there are no preset files in the repo, no plugin
-  state round-trip, and a recall posts one `param.set` per value (each ramps
-  click-free, but the snapshot is not swapped at a single block boundary).
-  Those land with the plugin work; the snapshot shape above is what they will
-  persist.
-The effective value is `base + sum(depth * source)`, clamped to the param
-range. Velocity/Key/Random are latched per voice in `noteOn()`, so moving a
-depth re-shapes voices that are still ringing (Geometry/Material/Decay) while
-the attack-captured targets (Strike Pos/Noise/Tone) apply to the next strike.
+- Browser storage: `localStorage['mbira.presets.v1']` holds the named presets and last-used selection in the WebView2 user-data folder, so they survive app restarts.
+- Portable files: Export downloads a `.mbirapreset` JSON file; Import accepts either one preset (`{v:1,name,params,instrument?}`) or a bank (`{v:1,type:'bank',presets,last}`). The v1 parser rejects unsupported versions and malformed/all-invalid data, drops non-numeric values and unknown instrument IDs, and merges imported entries by name.
+- Recall: the UI sends one `preset.recall` message with the parameter map. The DSP validates the whole map before mutation, then applies it in one re-render at the next audio block boundary (rather than issuing a ramped `param.set` for each value). The instrument is selected first so its rebuilt voice pool receives the recalled values.
+- VST3 state: `getState` writes an `MBST` v1 chunk containing the instrument index and host-facing DSP parameter pairs. `setState` restores the instrument before queuing known parameters, and `setComponentState` synchronizes the controller's automation values from the same chunk. Older v1 chunks with no parameter pairs remain readable; unknown paths are skipped for forward compatibility.
+
+Coverage: `tests/presets/roundtrip.mjs` checks single-preset and bank serialization, validation, and instrument persistence; `tests/dsp/recall-atomic.mjs` checks block-boundary recall and parameter validation. The VST3 smoke host and Steinberg validator exercise plugin state save/restore.
+
+The effective modulation value is `base + sum(depth * source)`, clamped to the parameter range. Velocity/Key/Random are latched per voice in `noteOn()`, so moving a depth re-shapes voices that are still ringing (Geometry/Material/Decay) while the attack-captured targets (Strike Pos/Noise/Tone) apply to the next strike.
 
 **The LFO is different: it modulates continuously.** It is one shared sine
 oscillator (`lfo.rate`, 0.1-20 Hz, slider in the strip legend, default 5 Hz)
