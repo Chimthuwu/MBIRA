@@ -1,8 +1,6 @@
 # MBIRA todo.md
 
-# OPEN TASKS (checklist index, 2026-11-27)
-
-Prep run from start SHA de28381. Ordered best-first. One worker per item; do not start another section's `[!]` items (those are human-gated ears/DAW/credentials).
+# OPEN TASKS (checklist index, 2026-11-29)
 
 - [x] **Expose macro.resonance/buzz/brightness, master and voices.max as automatable VST3 parameters** [P2] [size:M] - src/vst3/ processor + controller: add automatable params alongside the existing Instrument param, host automation -> setParam, include them in the MBST state chunk (chunk format already carries a param-pair list). DONE 2026-11-29 (round 2): shared src/vst3/mbira_params.h maps all 6 param ids; controller registers them (kCanAutomate) + setComponentState restores; processor routes automation -> __mbira.setParam and writes the 5 DSP params into the MBST v1 chunk. Verified: Steinberg validator 47/47; smoke host deterministic (dza -15.72 / nyunga -6.04 dBFS), master automation changes output (ratio 0.108), voices.max+master round-trip in chunk (chunk_params_ok=true); npm test green.
   Done when: Steinberg validator passes (47+), smoke host renders identically at defaults, an automation change changes the rendered output, npm test stays green.
@@ -13,6 +11,12 @@ Prep run from start SHA de28381. Ordered best-first. One worker per item; do not
 - [x] **Refresh docs/vst3-host-test-checklist.md for the current plugin** [P2] [size:S] - DONE 2026-11-29 (round 3): rewritten for the shipped v1 plugin — correct `build-vst3/vst3/MBIRA.vst3` path, all six automatable params (instrument/resonance/buzz/brightness/master/voices.max) in a table, default + switching, DAW state round-trip, block-atomic recall, 64-voice stress. Was: Checklist describes the M1 spike (no params/state, 0/17 executed).
   Done when: every step matches a feature that exists at HEAD, all referenced paths resolve.
   Source: audit §3 row 7.8 + todo M1 re-do note.
+- [ ] **Correct stale preset/state claims in docs/how-to-run.md** [P2] [size:S] - replace the obsolete claim that preset files, plugin state round-trip, and block-atomic recall are still pending with the shipped localStorage/file formats and VST3/state behavior.
+  Done when: each statement in the Presets section matches `ui/js/presets.js`, the VST3 state implementation, and the recall path; links/tests referenced still resolve.
+  Source: docs/how-to-run.md §Presets (claims backend/state/atomic recall are not shipped); todo.md top checklist L7/L13.
+- [ ] **Make root README quickstart commands valid in Git Bash** [P2] [size:S] - replace `mbira-poc(.exe)` placeholders in README.md with a valid Windows/Git Bash executable path and clarify the built filename.
+  Done when: the documented render/live invocations parse as shell commands and point to `build-native/mbira-poc.exe` on Windows.
+  Source: README.md Quickstart lines 44-51 (parenthesized executable placeholder is not a shell filename).
 - [ ] **Write docs/recording-brief.md for the collaborator recordings** [P2] [size:M] - Unblocks the augmented sample-layer engine (design DONE, build blocked on recordings). Specify takes per key (hard/soft strikes, body layers, buzz), mic/mounting guidance, file naming + delivery format, usage-rights note.
   Done when: the brief covers every recording docs/design-augmented-engine.md consumes, followable by a non-engineer.
   Source: todo Phase C 8 ("the recording brief needs writing; question open since M1") + audit §5.6.
@@ -22,15 +26,15 @@ Prep run from start SHA de28381. Ordered best-first. One worker per item; do not
 - [x] **Root README.md** [P2] [size:S] - DONE 2026-11-29 (round 3): one-pager added — what MBIRA is, repo layout, quickstart (npm install first, npm test, cmake recipes), VST3 pointer, licences pointer, status -> todo.md. Was: Missing §8 doc.
   Done when: a fresh reader can build and run `npm test` and `mbira-poc render` from the README alone.
   Source: audit §5.6 (5 of 6 required §8 docs absent).
-- [ ] **Live-mode clean shutdown handler** [P2] [size:M] - src/native/main.cpp: Ctrl+C / WM_CLOSE path for `mbira-poc live` that stops the RtAudio stream, closes RtMidi, exits 0 with a log line (no state save, PoC).
-  Done when: a short `mbira-poc live --ui gdi` run ends on Ctrl+C with exit 0 and no stuck audio device; render mode and npm test unaffected.
-  Source: todo "Blockers / open items" (no clean shutdown handler, deferred to M3).
 - [x] **Offline steal-order test** [P2] [size:M] - tests/dsp/voices.mjs or new tests/dsp/steal-order.mjs wired into npm test: with the synthetic 80-key instrument, release a subset of held voices and assert the released ones decay first while sustained/newest keep ringing (order implemented at src/dsp/index.js:297-318). DONE 2026-11-29: new tests/dsp/steal-order.mjs (real native render + synthetic 80-key synth, Goertzel band probes) wired into npm test. T1: 64 held, release the oldest 8, strike 8 new -> new notes ring +40.6 dB over a no-strike control (released voices are the victims). T2: 55 held + 8 released + 1 pedal-sustained probe -> the probe survives the steal (-1.5 dB), so released is preferred over sustained. Verified the test FAILS when the released-first loop is disabled (t1 +0.0 dB, t2 -52.5 dB).
   Done when: test fails if steal order regresses, passes in npm test.
   Source: todo "voice management test suite — Open (remaining): steal ORDER not asserted" + audit §3 row 7.7.
 - [ ] **Measure renderAll-per-event cost (7.5), do not fix yet** [P2] [size:M] - src/dsp/index.js rebuilds the whole graph per noteOn/setParam. Benchmark N events on the native render path (per-event wall time), report live-mode dropouts at 128/256 blocks if measurable; record numbers + a batching go/no-go recommendation in a short docs note or AUDIT §3 row 7.5.
   Done when: measured numbers for 1/8/64-event bursts recorded with the command used; no implementation change.
   Source: audit §3 row 7.5 (risk, unmeasured).
+- [ ] **Set MIDI-empty status semantics (recommended: warning, keyboard remains playable)** [P3] [size:S] - define the no-input-device label/state and document that mouse/QWERTY input still works; add or update a focused UI status test.
+  Done when: no MIDI port yields a warning status while the built-in keyboard/mouse still sends notes; a test reproduces both without physical MIDI hardware and the user-facing docs say so.
+  Source: todo.md historical "Open questions still blocking UI" entry and `ui/index.html` / `ui/js/main.js` MIDI status.
 - [ ] **Compact-layout spectrum + spectrogram re-check** [P3] [size:S] - 2026-11-10 shell pass verified the scope at small canvas size; spectrum/spectrogram were only probed "0 bright px". Re-run the CDP probe at the real 741x528 compact size: strike a note, assert real drawn content in both tabs.
   Done when: both tabs show trace/pixel evidence at the compact size, or a defect is filed with measurements.
   Source: todo 2026-11-10 "Play page fits" note; promoted from [!] (CDP-verifiable, not an ear test).
