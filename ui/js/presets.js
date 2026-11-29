@@ -11,9 +11,9 @@
    and the plugin state round-trip come with the plugin work; this module already
    defines the snapshot shape they will use: { v, params: { <path>: value } }.
 
-   Known limit: a recall posts one param.set per value, so the DSP ramps them
-   with its normal smoothing. There is no block-boundary atomic swap yet
-   (spec §1.3): every change is click-free, but the snapshot is not sample-atomic.
+   Recall posts ONE `preset.recall` envelope with the whole parameter map; the
+   DSP validates all entries and applies them in one graph rebuild at the next
+   audio block, so the swap is sample-boundary and click-free (spec §1.3).
    ─────────────────────────────────────────────────────────────────────────── */
 
 export const PRESET_STORAGE_KEY = 'mbira.presets.v1';
@@ -106,7 +106,7 @@ function writeStore(store){
 
 const round3 = (v) => Math.round(v * 1000) / 1000;
 
-export function mountPresets({ select, nameInput, saveButton, exportButton, importButton, importInput, controls, onStatus, getInstrumentId, onRecallInstrument }){
+export function mountPresets({ select, nameInput, saveButton, renameButton, deleteButton, exportButton, importButton, importInput, controls, onStatus, getInstrumentId, onRecallInstrument }){
   const store = readStore();
   const paths = [...controls.keys()].sort();
 
@@ -188,6 +188,7 @@ export function mountPresets({ select, nameInput, saveButton, exportButton, impo
     const existing = store.presets.find((p) => p.name === name);
     if (existing) { existing.params = params; existing.instrument = instrument; }
     else store.presets.push({ name, params, instrument });
+    store.last = name; // a saved preset becomes the active one after a restart
     const ok = writeStore(store);
     rebuild(name);
     if (nameInput) nameInput.value = name;
@@ -195,8 +196,67 @@ export function mountPresets({ select, nameInput, saveButton, exportButton, impo
     return ok;
   };
 
-  select?.addEventListener('change', () => { recall(select.value); });
+  // Rename the SELECTED stored preset. The new name comes from the existing
+  // top-bar name box (no WebView2 window.prompt, which is unreliable in an
+  // embedded browser); Save stays the way to create/overwrite a patch.
+  const rename = () => {
+    const current = select && select.value !== '__factory' ? select.value : (store.last !== '__factory' ? store.last : '');
+    const preset = store.presets.find((p) => p.name === current);
+    if (!preset) { if (onStatus) onStatus('select a saved preset to rename'); return false; }
+    const typed = (nameInput && nameInput.value ? nameInput.value : '').trim().slice(0, 40);
+    if (!typed || typed === current) { if (onStatus) onStatus('type a new name in the box, then Rename'); return false; }
+    if (store.presets.some((p) => p !== preset && p.name === typed)) {
+      if (onStatus) onStatus(`name ${typed} is already in use`);
+      return false;
+    }
+    preset.name = typed;
+    if (store.last === current) store.last = typed;
+    const ok = writeStore(store);
+    rebuild(typed);
+    if (nameInput) nameInput.value = typed;
+    if (onStatus) onStatus(ok ? `renamed ${current} → ${typed}` : `could not save rename`);
+    return ok;
+  };
+
+  // Delete needs two clicks on the SAME selected preset (no window.confirm in
+  // WebView2). The arm expires after 5 s. Deleting the active preset restores
+  // Acoustic Default so the controls and sound agree with the new selection.
+  let armed = null, armTimer = 0;
+  const disarm = () => {
+    armed = null;
+    clearTimeout(armTimer);
+    if (deleteButton) { deleteButton.textContent = 'Delete'; deleteButton.classList.remove('is-armed'); }
+  };
+  const remove = () => {
+    const current = select && select.value !== '__factory' ? select.value : (store.last !== '__factory' ? store.last : '');
+    if (!current || !store.presets.some((p) => p.name === current)) {
+      disarm();
+      if (onStatus) onStatus('select a saved preset to delete');
+      return false;
+    }
+    if (armed !== current) {
+      disarm();
+      armed = current;
+      if (deleteButton) { deleteButton.textContent = 'Confirm?'; deleteButton.classList.add('is-armed'); }
+      if (onStatus) onStatus(`click Delete again to remove ${current}`);
+      armTimer = setTimeout(disarm, 5000);
+      return false;
+    }
+    store.presets = store.presets.filter((p) => p.name !== current);
+    if (store.last === current) store.last = '__factory';
+    const ok = writeStore(store);
+    disarm();
+    rebuild('__factory');
+    if (nameInput) nameInput.value = '';
+    recall('__factory'); // shipped snapshot: one block-atomic swap, resets store.last
+    if (onStatus) onStatus(ok ? `deleted ${current} · using Acoustic Default` : `deleted ${current} in memory; could not save`);
+    return ok;
+  };
+
+  select?.addEventListener('change', () => { disarm(); recall(select.value); });
   saveButton?.addEventListener('click', save);
+  renameButton?.addEventListener('click', rename);
+  deleteButton?.addEventListener('click', remove);
   nameInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter'){ e.preventDefault(); save(); }
   });
@@ -259,5 +319,5 @@ export function mountPresets({ select, nameInput, saveButton, exportButton, impo
   if (restored) recall(restored);
   else if (select) select.value = '__factory';
 
-  return { recall, save, snapshot, shipped, store };
+  return { recall, save, rename, remove, snapshot, shipped, store };
 }

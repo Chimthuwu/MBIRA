@@ -36,6 +36,8 @@ kbd{font:var(--fs-11) var(--font-num);background:var(--panel-hi);
 .btn:active{transform:translateY(1px)}
 .btn:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
 .btn--warn{color:var(--warn);border-color:var(--accent-dim)}
+.btn--manage{padding:4px 8px}
+.btn.is-armed,.btn--manage.is-armed{color:var(--bg-0);background:var(--warn);border-color:var(--warn)}
 
 /* preset name box (top bar) */
 .input{font:var(--fs-12) var(--font-ui);color:var(--text);background:var(--bg-0);
@@ -403,7 +405,15 @@ kbd{font:var(--fs-11) var(--font-num);background:var(--panel-hi);
   .select{max-width:140px;padding:3px 6px}
   .input{width:96px;padding:3px 6px}
   .btn{padding:4px 9px}
-  .nav__btn{padding:4px 10px}
+  /* Two more preset buttons (Rename/Delete) must fit the 741 px default
+     window: drop the visual field labels (the selects carry aria-label) and
+     tighten the controls. The full labels stay on roomier windows. */
+  .topbar__right{gap:4px}
+  .topbar__right .field__label{display:none}
+  .topbar__right .select{max-width:76px;padding:3px 4px;font-size:10px}
+  .topbar__right .input{width:56px;padding:3px 4px;font-size:10px}
+  .topbar__right .btn{padding:3px 5px;font-size:10px}
+  .nav__btn{padding:3px 7px;font-size:10px}
   .hero{min-height:118px;padding:4px var(--sp-3)}
   .board{min-height:94px}
   .provisional{display:none}

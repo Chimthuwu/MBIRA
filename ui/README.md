@@ -38,8 +38,8 @@ ui/
   (24-key dzaVadzimu / 15-key nyunga-nyunga) — not a placeholder grid. Note
   labels are still PROVISIONAL (real tunings, amendment 4.9, are open).
 - **Top bar**: instrument selector, master fader (post-limiter), preset name +
-  Save, Export/Import `.mbirapreset`, Panic, a `voices.max` range control
-  (8..64) and a status line showing voices/cap and MIDI status.
+  Save / Rename / Delete, Export/Import `.mbirapreset`, Panic, a `voices.max`
+  range control (8..64) and a status line showing voices/cap and MIDI status.
 - **Three macros** (Resonance / Buzz / Brightness) and **six modal knobs**
   (Geometry / Material / Decay / Strike Pos / Strike Noise / Noise Tone), all
   0..1, with live value readouts.
@@ -51,6 +51,10 @@ ui/
   `localStorage['mbira.presets.v1']` inside the WebView2 user-data folder, so
   they and the last-used preset survive restarts. "Acoustic Default" is the
   shipped snapshot. Recall is block-atomic in the DSP (`__mbira.recall`).
+  Rename targets the selected preset using the name box (duplicate names are
+  rejected); Delete needs two clicks on the same preset, and deleting the
+  active one falls back to Acoustic Default. `tests/ui/preset-management.mjs`
+  covers both across a simulated reload.
 - **Visualizer**: Scope / Spectrum / Spectrogram tabs drawing real audio from a
   4096-sample lock-free ring in the host, copied into 30 Hz telemetry frames;
   the UI computes its own 1024-point Hann FFT (46.9 Hz bins at 48 kHz).

@@ -23,16 +23,18 @@
     <div class="topbar__right">
       <label class="field">
         <span class="field__label">Preset</span>
-        <select class="select" id="preset" title="Presets store every knob, the LFO rate and all modulation-strip depths">
+        <select class="select" id="preset" aria-label="Preset" title="Presets store every knob, the LFO rate and all modulation-strip depths">
           <option value="__factory">Acoustic Default</option>
         </select>
       </label>
       <input class="input" id="preset-name" type="text" maxlength="40" placeholder="preset name"
              aria-label="Preset name" autocomplete="off" spellcheck="false">
-      <button class="btn" id="preset-save" title="Save the current knobs, LFO rate and mod-strip depths (Enter in the name box)">Save</button>
+      <button class="btn btn--manage" id="preset-save" title="Save the current knobs, LFO rate and mod-strip depths (Enter in the name box)">Save</button>
+      <button class="btn btn--manage" id="preset-rename" title="Rename the selected preset to the name typed in the box">Rename</button>
+      <button class="btn btn--manage" id="preset-delete" title="Delete the selected preset (click twice to confirm)">Delete</button>
       <label class="field">
         <span class="field__label">Instrument</span>
-        <select class="select" id="instrument" title="Switch the loaded instrument at runtime"></select>
+        <select class="select" id="instrument" aria-label="Instrument" title="Switch the loaded instrument at runtime"></select>
       </label>
       <button class="btn" id="preset-export" title="Export the current patch as a .mbirapreset JSON file">Export</button>
       <button class="btn" id="preset-import" title="Import presets from a .mbirapreset file">Import</button>

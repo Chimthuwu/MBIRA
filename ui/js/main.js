@@ -117,6 +117,8 @@ mountPresets({
   select: $('#preset'),
   nameInput: $('#preset-name'),
   saveButton: $('#preset-save'),
+  renameButton: $('#preset-rename'),
+  deleteButton: $('#preset-delete'),
   exportButton: $('#preset-export'),
   importButton: $('#preset-import'),
   importInput: $('#preset-file'),
