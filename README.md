@@ -42,13 +42,13 @@ npm test              # syntax gate -> DSP bundle -> 20-case render gate,
 # 2. Build the native renderer / standalone host:
 export PATH="$PWD/deps/bin/winlibs/mingw64/bin:$PATH"   # git-bash
 cmake -B build-native -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build-native       # -> build-native/mbira-poc(.exe)
+cmake --build build-native       # -> build-native/mbira-poc.exe (Windows/Git Bash)
 
 # 3. Render a WAV offline (no audio device needed):
-./build-native/mbira-poc(.exe) render out.wav tests/events/phrase.json --duration 5
+./build-native/mbira-poc.exe render out.wav tests/events/phrase.json --duration 5
 
 # 4. Play live (needs an audio device; MIDI optional):
-./build-native/mbira-poc(.exe) live --block 256 --rate 48000
+./build-native/mbira-poc.exe live --block 256 --rate 48000
 ```
 
 The VST3 plugin is built from the root `CMakeLists.txt` (`cmake -B build-vst3

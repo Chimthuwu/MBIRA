@@ -14,7 +14,7 @@
 - [x] **Correct stale preset/state claims in docs/how-to-run.md** [P2] [size:S] - DONE 2026-11-30: documents WebView2 localStorage, portable v1 single/bank files, validation/merge behavior, single-message block-atomic recall, MBST v1 VST3 state/controller restoration, and focused test coverage.
   Done when: each statement in the Presets section matches `ui/js/presets.js`, the VST3 state implementation, and the recall path; links/tests referenced still resolve.
   Source: docs/how-to-run.md §Presets (claims backend/state/atomic recall are not shipped); todo.md top checklist L7/L13.
-- [ ] **Make root README quickstart commands valid in Git Bash** [P2] [size:S] - replace `mbira-poc(.exe)` placeholders in README.md with a valid Windows/Git Bash executable path and clarify the built filename.
+- [x] **Make root README quickstart commands valid in Git Bash** [P2] [size:S] - DONE 2026-11-30: replaced all `mbira-poc(.exe)` placeholders with `./build-native/mbira-poc.exe` and named the Windows build output; executed the documented render invocation against the real native host (5.00 s WAV, peak -5.08 dBFS).
   Done when: the documented render/live invocations parse as shell commands and point to `build-native/mbira-poc.exe` on Windows.
   Source: README.md Quickstart lines 44-51 (parenthesized executable placeholder is not a shell filename).
 - [ ] **Write docs/recording-brief.md for the collaborator recordings** [P2] [size:M] - Unblocks the augmented sample-layer engine (design DONE, build blocked on recordings). Specify takes per key (hard/soft strikes, body layers, buzz), mic/mounting guidance, file naming + delivery format, usage-rights note.
