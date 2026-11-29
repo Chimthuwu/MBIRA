@@ -46,7 +46,7 @@ Prep run from start SHA de28381. Ordered best-first. One worker per item; do not
 - [x] **tests/native audit: wire or document** [P3] [size:S] - DONE 2026-11-29 (round 3): read all 8 files; added tests/native/README.md documenting each as an M0/M1 native-host bisection spike (sine, propset, tine variants), not wired to npm test; kept for provenance of the threading-fix investigation. Was: 8 unwired scratch files (propset.js, sine.js, tine*.js).
   Done when: every file in tests/native is documented or removed; npm test unaffected.
   Source: audit §4 + directory listing.
-- [ ] **Licence loose ends note (choc + WebView2 redistribution)** [P3] [size:S] - LICENSES.md: (a) resolve/state the choc ISC-vs-BSD discrepancy against its upstream repo, (b) one-paragraph WebView2 redistribution note (bootstrapper vs fixed runtime) for shipping the standalone.
+- [x] **Licence loose ends note (choc + WebView2 redistribution)** [P3] [size:S] - DONE 2026-11-29 (round 3): LICENSES.md now resolves choc = ISC (verified against pinned vendored upstream LICENSE.md + README.md, no BSD) and adds a WebView2 redistribution note (Evergreen bootstrapper vs fixed-version runtime; plain-COM host does not use choc::webview::WebView). Was: (a) resolve/state the choc ISC-vs-BSD discrepancy against its upstream repo, (b) one-paragraph WebView2 redistribution note.
   Done when: both items have a resolution or an explicit OPEN flag for the human.
   Source: audit §3 row 7.8.
 
