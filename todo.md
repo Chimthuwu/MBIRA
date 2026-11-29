@@ -17,7 +17,7 @@
 - [x] **Make root README quickstart commands valid in Git Bash** [P2] [size:S] - DONE 2026-11-30: replaced all `mbira-poc(.exe)` placeholders with `./build-native/mbira-poc.exe` and named the Windows build output; executed the documented render invocation against the real native host (5.00 s WAV, peak -5.08 dBFS).
   Done when: the documented render/live invocations parse as shell commands and point to `build-native/mbira-poc.exe` on Windows.
   Source: README.md Quickstart lines 44-51 (parenthesized executable placeholder is not a shell filename).
-- [ ] **Write docs/recording-brief.md for the collaborator recordings** [P2] [size:M] - Unblocks the augmented sample-layer engine (design DONE, build blocked on recordings). Specify takes per key (hard/soft strikes, body layers, buzz), mic/mounting guidance, file naming + delivery format, usage-rights note.
+- [x] **Write docs/recording-brief.md for the collaborator recordings** [P2] [size:M] - DONE 2026-11-30: clear per-key soft/medium/hard layers and MIDI ranges, body and optional buzz-reference takes, consistent mic/setup guidance, dry PCM WAV requirements, file naming + CSV manifest, and explicit permission/attribution terms. Preserves 24-bit source masters and flags the separate ~4 MB embedded-data budget for measured follow-up.
   Done when: the brief covers every recording docs/design-augmented-engine.md consumes, followable by a non-engineer.
   Source: todo Phase C 8 ("the recording brief needs writing; question open since M1") + audit §5.6.
 - [ ] **Reconcile spec §5.3 param names/defaults with the shipped set** [P2] [size:M] - docs/MBIRA-SPEC.md §5.3 vs src/dsp/index.js: appendix table mapping spec name -> shipped param path (soundboard 0.5->0.35, pluck 0.5->0.30, gourd off->0.30, buzz 0.2) marking superseded rows, or amend §5.3 in place.
@@ -515,6 +515,7 @@ Two things reported from actually using the app.
 - 2026-11-27 — Voice-pool display in status bar: show the real pool cap 64 (honest UI, matches identity-lock principle; cap is build-time fixed). Checkpoint 8af955a1f0bec6a8d4b8daf55270db242d6c65be.
 - 2026-11-29 — VST3 `voices.max` automation conflicts with spec §5.3/A5: chose to honor the newer open task and existing implementation, keeping it automatable; review spec drift. Checkpoint 80ab78a2839492524bbb2d059f93bdaa89b17a65.
 - 2026-11-29 — `voices.max` UI placement: chose a compact range control in the status bar beside the voices count/cap to keep the crowded compact top bar unchanged. Checkpoint 9ff8d5d71ac8da03036af839e9595a2e7c9b0ef2.
+- 2026-11-30 — Recording brief format/layers/body scope/rights: chose 48 kHz mono 24-bit PCM WAV, three velocity layers, one shared body take per instrument, and written permission explicitly covering editing, embedding, and distribution. Checkpoint ccf96b3913b794c907ef2d8718a8c4b5f1af3585.
 ## Inbox (agent-proposed)
 
 - [x] **voices.max UI control on the Play page** [P3] [ui] [size:S] — PROMOTED 2026-11-27 to OPEN TASKS (top of file); do not double-execute.
