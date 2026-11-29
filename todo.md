@@ -43,7 +43,7 @@ Prep run from start SHA de28381. Ordered best-first. One worker per item; do not
 - [ ] **Preset delete + rename in the top bar** [P3] [size:S] - ui/js/presets.js + ui/index.html: Delete/Rename actions for entries in localStorage mbira.presets.v1, reusing the save/recall flow; deleting the active preset falls back to Acoustic Default.
   Done when: rename/delete survive a page reload (CDP), tests/presets/roundtrip.mjs stays green.
   Source: gap — presets.js has save/recall/export/import but no management of stored entries.
-- [ ] **tests/native audit: wire or document** [P3] [size:S] - 8 unwired scratch files (propset.js, sine.js, tine*.js). Read each; document them as spike-only in tests/native/README.md, or delete with the reason in the commit message.
+- [x] **tests/native audit: wire or document** [P3] [size:S] - DONE 2026-11-29 (round 3): read all 8 files; added tests/native/README.md documenting each as an M0/M1 native-host bisection spike (sine, propset, tine variants), not wired to npm test; kept for provenance of the threading-fix investigation. Was: 8 unwired scratch files (propset.js, sine.js, tine*.js).
   Done when: every file in tests/native is documented or removed; npm test unaffected.
   Source: audit §4 + directory listing.
 - [ ] **Licence loose ends note (choc + WebView2 redistribution)** [P3] [size:S] - LICENSES.md: (a) resolve/state the choc ISC-vs-BSD discrepancy against its upstream repo, (b) one-paragraph WebView2 redistribution note (bootstrapper vs fixed runtime) for shipping the standalone.
