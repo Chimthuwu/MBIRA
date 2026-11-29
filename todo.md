@@ -32,7 +32,7 @@
 - [x] **Measure renderAll-per-event cost (7.5), do not fix yet** [P2] [size:M] - src/dsp/index.js rebuilds the whole graph per noteOn/setParam. Benchmark N events on the native render path (per-event wall time), report live-mode dropouts at 128/256 blocks if measurable; record numbers + a batching go/no-go recommendation in a short docs note or AUDIT §3 row 7.5. DONE 2026-11-30: `tests/dsp/renderall-bench.mjs` (native 0/1/8/64-event bursts + bundle-level vm timing); 8→64 slope 30.8 ms/setParam and 98.3 ms/noteOn end-to-end; 31 separate params 1001 ms vs one 31-value recall 269 ms (3.7x faster); JS-only 10-20 ms/call vs 2.67/5.33 ms block budgets. No DSP change. Numbers + go/no-go in `docs/renderall-benchmark.md`.
   Done when: measured numbers for 1/8/64-event bursts recorded with the command used; no implementation change.
   Source: audit §3 row 7.5 (risk, unmeasured).
-- [ ] **Set MIDI-empty status semantics (recommended: warning, keyboard remains playable)** [P3] [size:S] - define the no-input-device label/state and document that mouse/QWERTY input still works; add or update a focused UI status test.
+- [x] **Set MIDI-empty status semantics (recommended: warning, keyboard remains playable)** [P3] [size:S] - define the no-input-device label/state and document that mouse/QWERTY input still works; add or update a focused UI status test. DONE 2026-11-30: `ui/js/status.js` maps host `midi:'unverified'` to warn state + `MIDI: no device` label and a tooltip explaining mouse/QWERTY playback; `ok` -> `MIDI: ready`. Initial HTML state matches. `tests/ui/midi-status.mjs` (wired into npm test) checks both labels and that keyboard+pointer still emit note.on/note.off with no device. CDP at 741x528: status frames update the label/state, `a` sends note.on/off, status bar fits. Docs: `docs/how-to-run.md` live section.
   Done when: no MIDI port yields a warning status while the built-in keyboard/mouse still sends notes; a test reproduces both without physical MIDI hardware and the user-facing docs say so.
   Source: todo.md historical "Open questions still blocking UI" entry and `ui/index.html` / `ui/js/main.js` MIDI status.
 - [ ] **Compact-layout spectrum + spectrogram re-check** [P3] [size:S] - 2026-11-10 shell pass verified the scope at small canvas size; spectrum/spectrogram were only probed "0 bright px". Re-run the CDP probe at the real 741x528 compact size: strike a note, assert real drawn content in both tabs.
@@ -160,8 +160,7 @@
   `fx.*`, `layer.*`, `mode1-3` have no DSP `setParam` case — UI-only for now
   (logged once as provisional; adding them = sound-generation work, locked).
 - [!] Open questions still blocking UI (see `ui/README.md`): real tunings (4.9 — HUMAN,
-  amendment 4.9 asks the human for real tunings before M3) and MIDI status semantics
-  (HUMAN — semantics of ok/warn with zero devices is a product question for the owner).
+  amendment 4.9 asks the human for real tunings before M3). MIDI status semantics RESOLVED 2026-11-30 (L35: warn + keys playable).
   RESOLVED 2026-11-27: voice-count display (status bar now shows the real pool cap 64,
   decision checkpoint 8af955a). [HUMAN-GATED: needs the owner's tunings/semantics]
 - Note: separate native `src/native/ui.h` (uncommitted WIP, `mbira_ui::State`

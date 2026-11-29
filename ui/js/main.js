@@ -4,6 +4,7 @@ import { mountKeyboard } from './keyboard.js';
 import { mountFaders, mountKnobs, mountMeter, mountModStrips } from './controls.js';
 import { mountPresets } from './presets.js';
 import { mountVisualizer } from './visualizer.js';
+import { paintMidiStatus } from './status.js';
 
 // TEMP DEBUG: surface any uncaught init error to the host log (build/liveui.log).
 window.addEventListener('error', (e) => {
@@ -162,11 +163,7 @@ $('#panic').addEventListener('click', () => kb.allOff());
 on('status', (s) => {
   if (s.cpu !== undefined) $('#st-cpu').textContent = `${s.cpu.toFixed(0)}%`;
   if (s.voices !== undefined) $('#st-voices').textContent = String(s.voices);
-  if (s.midi){
-    const el = $('#st-midi'); el.innerHTML = '';
-    const dot = document.createElement('i'); dot.className = `dot dot--${s.midi === 'ok' ? 'ok' : 'warn'}`;
-    el.append(dot, document.createTextNode(`MIDI: ${s.midi}`));
-  }
+  if (s.midi) paintMidiStatus($('#st-midi'), s.midi);
 });
 
 /* initial visibility (play active on load) */

@@ -43,6 +43,15 @@ with types `on`, `off`, `param` (`mode` 0–2, `value`), `alldamp`.
 Uses the default Windows output device (WinMM/MME) and the first MIDI input
 port if one exists (RtMidi; it reports the port name or prints that none was
 found). Play your MIDI controller; Ctrl+C to quit.
+
+MIDI status is informational, not a gate: the status bar shows `MIDI: ready`
+(green dot) when a port opened and `MIDI: no device` (amber dot, tooltip
+"No MIDI input device detected. Mouse and QWERTY keys still play the mbira.")
+when none did. The on-screen tines and the QWERTY map (Q–P / A–L / Z–B) always
+post `note.on`/`note.off` through the same bridge, with no controller attached;
+offline `render` needs no MIDI either. The host's `midi: 'unverified'` value is
+mapped to the warning label by `ui/js/status.js`; `node tests/ui/midi-status.mjs`
+covers both the label and the note path without hardware (wired into `npm test`).
 `MBIRA_VOICES=N` env shrinks the voice pool for CPU tests.
 `MBIRA_BUNDLE=path` loads an alternative DSP bundle.
 `MBIRA_TRACE=1` traces per-block levels and applied instruction batches.
