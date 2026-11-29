@@ -20,7 +20,7 @@
 - [x] **Write docs/recording-brief.md for the collaborator recordings** [P2] [size:M] - DONE 2026-11-30: clear per-key soft/medium/hard layers and MIDI ranges, body and optional buzz-reference takes, consistent mic/setup guidance, dry PCM WAV requirements, file naming + CSV manifest, and explicit permission/attribution terms. Preserves 24-bit source masters and flags the separate ~4 MB embedded-data budget for measured follow-up.
   Done when: the brief covers every recording docs/design-augmented-engine.md consumes, followable by a non-engineer.
   Source: todo Phase C 8 ("the recording brief needs writing; question open since M1") + audit §5.6.
-- [ ] **Reconcile spec §5.3 param names/defaults with the shipped set** [P2] [size:M] - docs/MBIRA-SPEC.md §5.3 vs src/dsp/index.js: appendix table mapping spec name -> shipped param path (soundboard 0.5->0.35, pluck 0.5->0.30, gourd off->0.30, buzz 0.2) marking superseded rows, or amend §5.3 in place.
+- [x] **Reconcile spec §5.3 param names/defaults with the shipped set** [P2] [size:M] - DONE 2026-11-30: replaced the proposed M1/M3 table with the complete current DSP/API contract, including exact camelCase paths, shared and instrument-specific defaults, modulation/internal paths, and VST3 exposure. Added explicit superseded-name mappings (pluck .5→.30, soundboard .5→.35, gourd Off→per-instrument amount) and marked the old Experimental Space preset as unshipped; logged the in-place choice at checkpoint 92f3d3597f8db2a7e78dfa8132cceb702df2fb23.
   Done when: no shipped param lacks a spec row, no spec row describes a renamed param without a note.
   Source: audit §5.5 (namespace + defaults drift).
 - [x] **Root README.md** [P2] [size:S] - DONE 2026-11-29 (round 3): one-pager added — what MBIRA is, repo layout, quickstart (npm install first, npm test, cmake recipes), VST3 pointer, licences pointer, status -> todo.md. Was: Missing §8 doc.
@@ -516,6 +516,7 @@ Two things reported from actually using the app.
 - 2026-11-29 — VST3 `voices.max` automation conflicts with spec §5.3/A5: chose to honor the newer open task and existing implementation, keeping it automatable; review spec drift. Checkpoint 80ab78a2839492524bbb2d059f93bdaa89b17a65.
 - 2026-11-29 — `voices.max` UI placement: chose a compact range control in the status bar beside the voices count/cap to keep the crowded compact top bar unchanged. Checkpoint 9ff8d5d71ac8da03036af839e9595a2e7c9b0ef2.
 - 2026-11-30 — Recording brief format/layers/body scope/rights: chose 48 kHz mono 24-bit PCM WAV, three velocity layers, one shared body take per instrument, and written permission explicitly covering editing, embedding, and distribution. Checkpoint ccf96b3913b794c907ef2d8718a8c4b5f1af3585.
+- 2026-11-30 — Spec §5.3 reconciliation: amend the contract in place and keep a concise superseded-claims note rather than append a competing table. Checkpoint 92f3d3597f8db2a7e78dfa8132cceb702df2fb23.
 ## Inbox (agent-proposed)
 
 - [x] **voices.max UI control on the Play page** [P3] [ui] [size:S] — PROMOTED 2026-11-27 to OPEN TASKS (top of file); do not double-execute.

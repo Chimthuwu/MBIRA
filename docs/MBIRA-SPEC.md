@@ -577,54 +577,75 @@ Build a premium, responsive single-page UI in `src/ui/`. It is embedded in the n
 
 ### §5.3 Control contract
 
-Use these stable engine parameter IDs, ranges, and defaults in both hosts.
+The table below describes the shipped M2 contract, not the original M1/M3 proposal. The former rows used names such as `excitation.pluckPosition`, `soundboard.amount`, and `gourd.enabled` that were never the shipped DSP parameter IDs; the current identifiers are the exact names accepted by `__mbira.setParam()` in `src/dsp/index.js`. Defaults are the shared DSP defaults unless the instrument JSON overrides the gourd/buzz values; instrument JSON also provides the soundboard-band definitions. All modeled values and mappings remain PROVISIONAL pending player review.
 
-- Store values in their stated units. Convert only at the VST3 normalized-parameter boundary.
-- Continuous controls ramp over about 100 ms. Preset transitions follow §1.3.
+The former blanket "100 ms ramp" requirement is superseded: live graph updates use the smoothing implemented by the DSP (typically about 30 ms for body controls and 10 ms for master), while preset recall validates and applies its complete parameter map in one render at the next audio-block boundary.
 
-| User-facing control | Range / unit | Default | Engine mapping and behaviour |
-| --- | --- | --- | --- |
-| Instrument | `mbira-dzavadzimu`, `nyunga-nyunga` | `mbira-dzavadzimu` | `instrument.id`. Discrete selection of the shared JSON definition and DSP configuration. Prepare off the audio thread; transition safely (damp active voices click-free). |
-| Preset | Acoustic Default, Experimental Space | Acoustic Default | `preset.id`. Applies the complete snapshot atomically. Manual edits retain the preset name but persist the edited values. |
-| Pluck position | 0–1, normalized | 0.5 | `excitation.pluckPosition`. Relative modal excitation; 100 ms ramp. |
-| Decay | 0.5–2.0, multiplier | 1.0 | `tine.decayMultiplier`. Larger values give longer decay via derived damping coefficients; 100 ms ramp. |
-| Brightness | 0.5–2.0, multiplier | 1.0 | `tine.brightnessTilt`. Relative high-mode amplitudes; 100 ms ramp. |
-| Soundboard resonance | 0–1, normalized | 0.5 | `soundboard.amount`. Shared-body contribution; 100 ms ramp. |
-| Gourd | Off / On | Off | `gourd.enabled`. Discrete bypass with a click-free transition. Off means effective contribution 0. |
-| Gourd amount | 0–1, normalized | 0.8 | `gourd.amount`. Effective contribution = `gourd.enabled ? gourd.amount : 0`; 100 ms ramp. Stored amount is preserved when bypassed. |
-| Gourd character | 0–1, normalized | 0.5 | `gourd.character`. Resonator frequency around the instrument's provisional base frequency. Use a bounded, documented mapping (for example ±1 octave, exponential); 100 ms ramp. |
-| Buzz intensity | 0–1, normalized | 0.2 | `buzz.intensity`. Vibration-driven buzz contribution; 100 ms ramp. |
-| Buzz character | 0–1, normalized | 0.5 | `buzz.character`. Buzz timbre; documented mapping; 100 ms ramp. |
+#### Core DSP parameter IDs
 
-**Host settings and parameter exposure:**
+The table lists accepted DSP paths, including some that are native/API-facing rather than visible UI widgets. The WebView2 Play page exposes the master, macros, modal controls, voice cap and their modulation strips; the legacy direct soundboard/gourd/buzz paths remain available to the DSP API. `src/instruments/*.json` overrides the shared defaults noted below.
 
-- Audio device, MIDI device, and sample rate are standalone host settings, not DSP parameters.
-  - Enumerate the available choices and show the actually selected values.
-  - Persist them where feasible.
-  - Never expose them as plugin automation.
-- `voices.max` is a persisted, non-automatable setting (A5).
-- Expose stable VST3 parameter IDs for the continuous and discrete instrument controls. Document the ID table.
-- Note triggers are events, not persistent parameters.
+| Control / DSP path | Range and shipped default | Current behavior / notes |
+|---|---|---|
+| Instrument (`instrument.select`, not `setParam`) | `mbira-dzavadzimu` at startup; `nyunga-nyunga` also supported | Selects the shared instrument JSON and rebuilds the voice pool. Both definitions are PROVISIONAL; VST3 ParamID 1001. |
+| Master (`master`) | 0–1; default 1.0 | Post-limiter output fader; VST3 ParamID 1005. |
+| Pluck position (`pluckPos`) | 0–1; default 0.30 | Strike-position weighting; 0.5 is the reference/centre, not the shipped default. |
+| Soundboard amount (`soundboard`) | 0–1; default 0.35 | Wet amount of the shared resonator bank. The instrument JSON supplies the resonator-band frequencies, Q values and gains. |
+| Gourd amount (`gourdAmount`) | 0–1; shared fallback 0.30 | Per-instrument defaults: 0.30 (dzaVadzimu), 0.22 (nyunga-nyunga). Zero bypasses its effective contribution; there is no separate `gourd.enabled` parameter. |
+| Gourd frequency (`gourdFreq`) | Hz; shared fallback 170 Hz | Per-instrument values: 170 Hz (dzaVadzimu), 200 Hz (nyunga-nyunga). PROVISIONAL resonator frequency. |
+| Buzz intensity (`buzzIntensity`) | 0–1; default 0.20 | Both instrument definitions ship at 0.20. This is the modelled rattle amount. |
+| Buzz character (`buzzChar`) | Hz; shared fallback 3200 Hz | Per-instrument values: 3200 Hz (dzaVadzimu), 2800 Hz (nyunga-nyunga). PROVISIONAL filter centre frequency. |
+| Resonance macro (`macro.resonance`) | 0–1; default 0.50 | UI macro; scales the soundboard bands and gourd amount. VST3 ParamID 1002. |
+| Buzz macro (`macro.buzz`) | 0–1; default 0.50 | UI macro; scales the buzz model. VST3 ParamID 1003. |
+| Brightness macro (`macro.brightness`) | 0–1; default 0.50 | UI macro; changes strike excitation and applies a live high-shelf tilt. VST3 ParamID 1004. |
+| Geometry (`modal.geometry`) | 0–1; default 0.0 | Morphs from the instrument tine through bar/membrane/tube shapes. |
+| Material (`modal.material`) | 0–1; default 0.50 | Scales upper-mode decay; 0.50 is neutral. |
+| Decay (`modal.decay`) | 0–1; default 0.50 | Scales overall tine ring time; 0.50 is neutral. |
+| Strike noise (`exciter.noise`) | 0–1; default 0.0 | Adds a short filtered-noise attack; zero is the pure-pluck default. |
+| Noise tone (`exciter.hardness`) | 0–1; default 0.50 | Maps the strike-noise filter from 400 Hz to 12 kHz. |
+| Voice cap (`voices.max`) | Integer 8–64; default 64 | Runtime pool cap, rounded and clamped by the DSP. Persisted and currently VST3-automatable as ParamID 1006. This supersedes A5's proposed 1–64, default 32, non-automatable setting; the shipped choice is recorded in `todo.md` (checkpoint `80ab78a`). |
+
+#### Engine/internal DSP parameters
+
+These paths are accepted by the DSP but are not all visible controls or VST3 parameters. The WebView2 Play page exposes the per-parameter strips and LFO rate; internal-only paths are available to the native DSP API as listed.
+
+| DSP path | Range / default | Notes |
+|---|---|---|
+| `adsr.attack` | Seconds, minimum 0.0002; default 0.0002 | Near-instant attack. |
+| `adsr.release` | Seconds, minimum 0.005; default 0.030 | Release time constant. |
+| `adsr.sustain` | 0–1; default 1.0 | Held/pedal-sustained level; released notes are damped by the shipped damper model. |
+| `lfo.rate` | UI 0.1–20 Hz; default 5 Hz; DSP minimum 0.01 Hz | Shared free-running LFO rate. |
+| `mod.lfoToMaster`, `mod.lfoToPitch` | Depth; default 0 | Legacy engine routes; the shipped UI uses per-parameter strips instead. |
+| `random.amount` | Default 0.04 | Deterministic per-strike variation depth. |
+| `vel.amp`, `vel.bright` | Default 1.0 each | Velocity-to-amplitude and velocity-to-brightness depths. |
+| `mod.<target>.<source>` | -1..1; default 0 | Targets: `geometry`, `material`, `decay`, `pluck`, `noise`, `hardness`; sources: `vel`, `key`, `rnd`. |
+| `mod.<target>.lfo` | -1..1; default 0 | Targets: `geometry`, `material`, `decay` only; continuous free-running modulation. |
+
+The instrument selector, preset name and MIDI/audio device settings are not DSP parameter IDs. Presets are named snapshots stored by the UI; there is no shipped `preset.id` DSP parameter or built-in "Experimental Space" preset. The current VST3 automation set is Instrument, the three macros, master and `voices.max` (ParamIDs 1001–1006); other DSP paths above are not VST3 parameters.
+
+#### Superseded names/defaults
+
+| Former proposed spec row | Shipped contract / resolution |
+|---|---|
+| `excitation.pluckPosition`, default 0.5 | Replaced by `pluckPos`, default 0.30. |
+| `tine.decayMultiplier`, default 1.0 | Replaced by `modal.decay`, range 0–1, neutral default 0.50 (maps to 1× ring time). |
+| `tine.brightnessTilt`, default 1.0 | Replaced by `macro.brightness`, range 0–1, neutral default 0.50; strike tilt and live shelf are combined in this macro. |
+| `soundboard.amount`, default 0.5 | Replaced by `soundboard`, default 0.35. |
+| `gourd.enabled` (default Off), `gourd.amount` (0.8), `gourd.character` (0.5) | No boolean bypass or normalized character parameter ships. Use `gourdAmount` (per-instrument 0.30/0.22; zero is off) and `gourdFreq` in Hz (170/200). |
+| `buzz.intensity` / `buzz.character` | Replaced by `buzzIntensity` (0.20) and `buzzChar` in Hz (3200/2800). |
+| `preset.id`, including "Experimental Space" | Not a DSP path; named UI presets are stored in localStorage or exported as preset files. Only Acoustic Default is built in. |
+| `voices.max` non-automatable, default 32, range 1–64 (A5) | Shipped as an integer 8–64, default 64, persisted and VST3-automatable; see the decision/checkpoint note above. |
+
+**Host exposure:** audio/MIDI device and sample rate are standalone host settings, not DSP parameters or plugin automation. Note triggers are events. VST3 ParamIDs 1001–1006 are documented above; VST3 state preserves the instrument and host-facing DSP values.
+
 
 ### §5.4 Factory presets
 
-Presets map to real engine parameters, not UI-only labels.
+Presets map to real engine parameters; they are not UI-only labels. The shipped WebView2 UI has one built-in factory snapshot, **Acoustic Default**. The former "Experimental Space" preset table was a proposal only and is not shipped; its values are not a second factory preset.
 
-| Parameter | Acoustic Default | Experimental Space |
-| --- | --: | --: |
-| Pluck position | 0.5 | 0.5 |
-| Decay multiplier | 1.0 | 1.8 |
-| Brightness | 1.0 | 1.5 |
-| Soundboard amount | 0.5 | 0.8 |
-| Gourd enabled | Off | On |
-| Gourd amount | 0.8 | 0.8 |
-| Gourd character | 0.5 | 0.5 |
-| Buzz intensity | 0.2 | 0.8 |
-| Buzz character | 0.5 | 0.5 |
+The UI stores named snapshots and the last-used selection in `localStorage`, and supports export/import of versioned `.mbirapreset` files and banks. A snapshot preserves the current instrument and registered control values; recall selects the saved instrument before restoring those values at the next audio block boundary. See `docs/how-to-run.md` §Presets for the shipped file formats and behavior.
 
-- Applying a preset does not change the selected instrument.
-- Persist the selected instrument, preset, all parameter values, and `voices.max`.
-- Plugin state must round-trip correctly, including after manual parameter edits. Include a version field in the state format.
+VST3 component state uses the versioned `MBST` chunk to round-trip the selected instrument and host-facing parameters (including `voices.max`). See the current host parameter contract in §5.3; `voices.max` is integer 8–64, default 64, and automatable in the shipped plugin.
 
 ---
 
