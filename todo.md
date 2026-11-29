@@ -19,7 +19,7 @@ Prep run from start SHA de28381. Ordered best-first. One worker per item; do not
 - [ ] **Reconcile spec §5.3 param names/defaults with the shipped set** [P2] [size:M] - docs/MBIRA-SPEC.md §5.3 vs src/dsp/index.js: appendix table mapping spec name -> shipped param path (soundboard 0.5->0.35, pluck 0.5->0.30, gourd off->0.30, buzz 0.2) marking superseded rows, or amend §5.3 in place.
   Done when: no shipped param lacks a spec row, no spec row describes a renamed param without a note.
   Source: audit §5.5 (namespace + defaults drift).
-- [ ] **Root README.md** [P2] [size:S] - Missing §8 doc. One-pager: what MBIRA is, repo layout (src/dsp, src/native, src/vst3, ui/, tests/, docs/, evidence/), build+test quickstart (npm install first; npm run build:dsp; cmake recipe pointer to docs/how-to-run.md + deps/manifest.json), status pointer to todo.md.
+- [x] **Root README.md** [P2] [size:S] - DONE 2026-11-29 (round 3): one-pager added — what MBIRA is, repo layout, quickstart (npm install first, npm test, cmake recipes), VST3 pointer, licences pointer, status -> todo.md. Was: Missing §8 doc.
   Done when: a fresh reader can build and run `npm test` and `mbira-poc render` from the README alone.
   Source: audit §5.6 (5 of 6 required §8 docs absent).
 - [ ] **Live-mode clean shutdown handler** [P2] [size:M] - src/native/main.cpp: Ctrl+C / WM_CLOSE path for `mbira-poc live` that stops the RtAudio stream, closes RtMidi, exits 0 with a log line (no state save, PoC).
