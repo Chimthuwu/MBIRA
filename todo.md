@@ -37,7 +37,7 @@ Prep run from start SHA de28381. Ordered best-first. One worker per item; do not
 - [ ] **Refresh ui/README.md to current reality** [P3] [size:S] - Still says "drop-in mockup scaffold"; file tree misses presets.js, instruments.js, visualizer.js. Update tree + features (Play page, mod strips, presets/localStorage, instrument selector, visualizer, real telemetry) and the npm install-before-test note.
   Done when: file tree matches ui/ contents; visualizer and presets mentioned.
   Source: gap between ui/README.md and what exists.
-- [ ] **JS syntax gate in npm test** [P3] [size:S] - package.json: add a step running `node --check` over ui/js/*.js (and src/dsp/index.js) ahead of the existing test chain.
+- [x] **JS syntax gate in npm test** [P3] [size:S] - package.json: add a step running `node --check` over ui/js/*.js (and src/dsp/index.js) ahead of the existing test chain. DONE 2026-11-29: tests/js-syntax.mjs runs `node --check` over every ui/js/*.js + src/dsp/index.js; wired FIRST in `npm test`. Verified: current tree passes (9 files), a deliberately broken ui/js/instruments.js fails the gate (exit 1).
   Done when: a deliberately broken ui/js file fails npm test; current tree passes.
   Source: gap — UI ships from disk at runtime (no build step), so only tests catch syntax errors.
 - [ ] **Preset delete + rename in the top bar** [P3] [size:S] - ui/js/presets.js + ui/index.html: Delete/Rename actions for entries in localStorage mbira.presets.v1, reusing the save/recall flow; deleting the active preset falls back to Acoustic Default.
